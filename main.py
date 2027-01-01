@@ -145,3 +145,20 @@ st.table([
     {"Algorithm": "A* Search", "Time (min)": ast_t, "Explored": ast_e, "Exec (ms)": round(ast_ms, 4), "Complexity": "O(E log V)", "Path": " -> ".join(ast_p) if ast_p else "No Path"},
     {"Algorithm": f"DP ({dp_status})", "Time (min)": dp_t, "Explored": dp_e, "Exec (ms)": round(dp_ms, 4), "Complexity": "O(1) on hit", "Path": " -> ".join(dp_p) if dp_p else "No Path"},
 ])
+
+with st.sidebar.expander("🗑️ Delete City / Node"):
+    if len(nodes) <= 2:
+        st.info("Kam se kam 2 nodes rehna zaroori hain.")
+    else:
+        del_node = st.selectbox("Select Node to Delete", locations, key="del_node_sel")
+        if st.button("Delete Node", key="btn_del_node"):
+            # Node ko dictionary se remove karein
+            st.session_state.nodes.pop(del_node, None)
+            # Is node se jude saare roads (edges) bhi automatically remove karein
+            st.session_state.edges = [
+                (u, v, d, s) for u, v, d, s in st.session_state.edges
+                if u != del_node and v != del_node
+            ]
+            st.session_state.dp_cache.clear()
+            st.success(f"Deleted '{del_node}' and its connected roads!")
+            st.rerun()
